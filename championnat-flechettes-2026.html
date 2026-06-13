@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Championnat de Fléchettes 2026</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1a1a1e;
+    --bg2: #22222a;
+    --bg3: #2a2a34;
+    --card: #252530;
+    --card2: #2e2e3e;
+    --border: #3a3a4a;
+    --red: #c0392b;
+    --red2: #e74c3c;
+    --gold: #d4af37;
+    --gold2: #f1c40f;
+    --text: #e8e8f0;
+    --text2: #a0a0b8;
+    --text3: #6a6a80;
+    --success: #27ae60;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== CIBLE EN ARRIÈRE-PLAN ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    border: 3px solid rgba(192,57,43,0.04);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    border: 3px solid rgba(212,175,55,0.04);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Cercles décoratifs supplémentaires */
+  .bg-circles {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-circles span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid rgba(212,175,55,0.03);
+  }
+
+  /* ===== LAYOUT ===== */
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    text-align: center;
+    padding: 32px 16px 24px;
+    position: relative;
+  }
+  .header-icon {
+    font-size: 48px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  header h1 {
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--gold), var(--red2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  header p {
+    color: var(--text3);
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ===== STEPPER ===== */
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0 0 28px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    color: var(--text3);
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+  .step-dot.active {
+    background: var(--red);
+    border-color: var(--red2);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(231,76,60,0.4);
+  }
+  .step-dot.done {
+    background: var(--success);
+    border-color: #2ecc71;
+    color: #fff;
+  }
+  .step-label {
+    font-size: 10px;
+    color: var(--text3);
+    margin: 0 4px;
+    display: none;
+  }
+  @media (min-width: 600px) {
+    .step-label { display: block; }
+  }
+  .step-label.active { color: var(--gold); }
+  .step-connector {
+    width: 20px;
+    height: 2px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .step-connector.done { background: var(--success); }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .badge {
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  /* ===== SECTION TITLES ===== */
+  .section-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--red);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ===== INPUTS ===== */
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .input-group label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .input-group input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .input-group input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  .input-group input::placeholder { color: var(--text3); }
+
+  /* ===== BOUTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--red);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--red2); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-gold {
+    background: var(--gold);
+    color: #1a1a1e;
+  }
+  .btn-gold:hover { background: var(--gold2); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--text2); color: var(--text); }
+  .btn-danger {
+    background: transparent;
+    color: var(--red2);
+    border: 1px solid var(--red);
+  }
+  .btn-danger:hover { background: rgba(231,76,60,0.1); }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+  .btn-full { width: 100%; }
+
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  /* ===== POULES ===== */
+  .poules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  /* ===== TABLE DE CLASSEMENT ===== */
+  .ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .ranking-table th {
+    background: var(--bg3);
+    color: var(--text3);
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ranking-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid rgba(58,58,74,0.5);
+    color: var(--text);
+  }
+  .ranking-table tr:last-child td { border-bottom: none; }
+  .ranking-table tr.qualified td { color: var(--gold); }
+  .rank-badge {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--bg3);
+    color: var(--text3);
+  }
+  .rank-1 { background: var(--gold); color: #1a1a1e; }
+  .rank-2 { background: #95a5a6; color: #1a1a1e; }
+  .rank-3 { background: #cd7f32; color: #fff; }
+
+  /* ===== MATCHS ===== */
+  .matches-list { display: flex; flex-direction: column; gap: 10px; }
+  .match-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .match-num {
+    font-size: 11px;
+    color: var(--text3);
+    min-width: 28px;
+    text-align: center;
+  }
+  .match-players {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 180px;
+  }
+  .match-vs {
+    font-size: 11px;
+    color: var(--red);
+    font-weight: 700;
+  }
+  .match-result {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .match-result select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 7px 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .match-result select:focus { outline: none; border-color: var(--gold); }
+  .match-done {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .match-pending {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  /* ===== PHASE FINALE ===== */
+  .bracket {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .bracket-match {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    position: relative;
+  }
+  .bracket-match.final {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(212,175,55,0.06), var(--bg3));
+  }
+  .bracket-match.semifinal {
+    border-color: var(--red);
+  }
+  .bracket-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .bracket-player {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .bracket-player.winner {
+    background: rgba(39,174,96,0.12);
+    border-color: var(--success);
+    color: #2ecc71;
+  }
+  .bracket-player.loser {
+    opacity: 0.5;
+    text-decoration: line-through;
+  }
+  .seed-badge {
+    font-size: 10px;
+    color: var(--gold);
+    background: rgba(212,175,55,0.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .bracket-select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 9px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .bracket-select:focus { outline: none; border-color: var(--gold); }
+
+  /* ===== PODIUM ===== */
+  .podium {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  .podium-place {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .podium-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    max-width: 120px;
+  }
+  .podium-bar {
+    width: 100px;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+  .p1 .podium-bar { height: 120px; background: linear-gradient(180deg, var(--gold2), var(--gold)); }
+  .p2 .podium-bar { height: 90px; background: linear-gradient(180deg, #bdc3c7, #95a5a6); }
+  .p3 .podium-bar { height: 70px; background: linear-gradient(180deg, #e67e22, #cd7f32); }
+  .p4 .podium-bar { height: 55px; background: linear-gradient(180deg, #5d6d7e, #4a5568); }
+  .podium-rank {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text2);
+    margin-bottom: 2px;
+  }
+
+  /* ===== SUMMARY TABLE ===== */
+  .summary-section {
+    margin-bottom: 20px;
+  }
+  .summary-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    padding-left: 4px;
+    border-left: 3px solid var(--red);
+    padding-left: 8px;
+  }
+
+  /* ===== PROGRESS INDICATOR ===== */
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--card2);
+    border: 1px solid var(--gold);
+    color: var(--text);
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { background: #fff; color: #000; }
+    .card { background: #f9f9f9; border: 1px solid #ccc; }
+    .stepper, .action-bar, .btn, select { display: none !important; }
+    .section-title { color: #000; border-color: #c0392b; }
+    .ranking-table th { background: #eee; color: #666; }
+    .ranking-table td { color: #000; }
+    .podium-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 480px) {
+    .match-card { flex-direction: column; align-items: flex-start; }
+    .match-result select { width: 100%; }
+    .bracket-match { padding: 12px; }
+    .podium-bar { width: 75px; }
+    .podium-name { max-width: 85px; font-size: 12px; }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.4s ease; }
+
+  /* ===== QUALIF BANNER ===== */
+  .qualif-banner {
+    background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(192,57,43,0.1));
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Cercles décoratifs -->
+<div class="bg-circles" aria-hidden="true">
+  <span style="width:900px;height:900px;"></span>
+  <span style="width:700px;height:700px;"></span>
+  <span style="width:500px;height:500px;"></span>
+  <span style="width:300px;height:300px;"></span>
+  <span style="width:150px;height:150px;"></span>
+  <span style="width:60px;height:60px;border-color:rgba(192,57,43,0.08);"></span>
+</div>
+
+<div class="app">
+  <!-- HEADER -->
+  <header>
+    <span class="header-icon">🎯</span>
+    <h1>Championnat de Fléchettes 2026</h1>
+    <p>Format 301 · Manche unique · 10 joueurs</p>
+  </header>
+
+  <!-- STEPPER -->
+  <nav class="stepper" id="stepper" aria-label="Étapes du tournoi"></nav>
+
+  <!-- BARRE DE PROGRESSION -->
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- CONTENU DYNAMIQUE -->
+  <main id="appContent" class="fade-in"></main>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ============================================================
+// ÉTAT GLOBAL DU TOURNOI
+// ============================================================
+let state = {
+  step: 1,                  // Étape actuelle (1 à 6)
+  players: Array(10).fill(''), // Noms des 10 joueurs
+  groupA: [],               // Joueurs du groupe A
+  groupB: [],               // Joueurs du groupe B
+  matchesA: [],             // Matchs poule A [{p1, p2, winner}]
+  matchesB: [],             // Matchs poule B
+  semiFinal1: { p1: '', p2: '', winner: '' },
+  semiFinal2: { p1: '', p2: '', winner: '' },
+  final: { p1: '', p2: '', winner: '' },
+  thirdPlace: { p1: '', p2: '', winner: '' }
+};
+
+// ============================================================
+// PERSISTANCE LOCALSTORAGE
+// ============================================================
+function saveState() {
+  try { localStorage.setItem('flechettes2026', JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('flechettes2026');
+    if (raw) { state = JSON.parse(raw); return true; }
+  } catch(e) {}
+  return false;
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ============================================================
+// STEPPER
+// ============================================================
+const STEPS = [
+  { label: 'Inscription' },
+  { label: 'Poules' },
+  { label: 'Qualif.' },
+  { label: 'Demi-finales' },
+  { label: 'Finales' },
+  { label: 'Résultats' }
+];
+
+function renderStepper() {
+  const nav = document.getElementById('stepper');
+  nav.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const num = i + 1;
+    const isDone = num < state.step;
+    const isActive = num === state.step;
+
+    // Connecteur avant (sauf premier)
+    if (i > 0) {
+      const conn = document.createElement('div');
+      conn.className = 'step-connector' + (isDone ? ' done' : '');
+      nav.appendChild(conn);
+    }
+
+    const item = document.createElement('div');
+    item.className = 'step-item';
+
+    const dot = document.createElement('div');
+    dot.className = 'step-dot' + (isActive ? ' active' : isDone ? ' done' : '');
+    dot.textContent = isDone ? '✓' : num;
+    dot.setAttribute('aria-label', `Étape ${num}: ${s.label}`);
+
+    const lbl = document.createElement('span');
+    lbl.className = 'step-label' + (isActive ? ' active' : '');
+    lbl.textContent = s.label;
+
+    item.appendChild(dot);
+    item.appendChild(lbl);
+    nav.appendChild(item);
+  });
+
+  // Barre de progression
+  document.getElementById('progressFill').style.width = ((state.step - 1) / (STEPS.length - 1) * 100) + '%';
+}
+
+// ============================================================
+// RENDU PRINCIPAL — ROUTEUR PAR ÉTAPE
+// ============================================================
+function render() {
+  renderStepper();
+  const content = document.getElementById('appContent');
+  content.className = 'fade-in';
+  void content.offsetWidth; // Force reflow pour l'animation
+
+  switch(state.step) {
+    case 1: renderStep1(content); break;
+    case 2: renderStep2(content); break;
+    case 3: renderStep3(content); break;
+    case 4: renderStep4(content); break;
+    case 5: renderStep5(content); break;
+    case 6: renderStep6(content); break;
+  }
+}
+
+// ============================================================
+// ÉTAPE 1 : INSCRIPTION (10 joueurs)
+// ============================================================
+function renderStep1(el) {
+  let html = `<h2 class="section-title">🎮 Inscription des joueurs</h2>
+  <div class="card">
+    <div class="card-title">Saisir les 10 participants</div>
+    <div class="input-grid">`;
+
+  for (let i = 0; i < 10; i++) {
+    html += `<div class="input-group">
+      <label>Joueur ${i + 1}</label>
+      <input type="text" id="p${i}" placeholder="Prénom Nom"
+        value="${escHtml(state.players[i] || '')}" maxlength="30"
+        oninput="state.players[${i}]=this.value;saveState()">
+    </div>`;
+  }
+
+  html += `</div>
+    <div class="action-bar">
+      <button class="btn btn-primary" onclick="doTirage()">🎯 Tirage au sort & Créer les poules</button>
+      <button class="btn btn-outline btn-sm" onclick="fillDemo()">Remplissage demo</button>
+    </div>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+// Remplissage demo
+function fillDemo() {
+  const names = ['Alice Martin','Bob Dupont','Clara Petit','David Leroy','Emma Bernard',
+                 'François Morel','Gaëlle Simon','Hugo Laurent','Inès Thomas','Julien Durand'];
+  for (let i = 0; i < 10; i++) {
+    state.players[i] = names[i];
+    const inp = document.getElementById('p' + i);
+    if (inp) inp.value = names[i];
+  }
+  saveState();
+}
+
+// Tirage au sort et création des poules
+function doTirage() {
+  const filled = state.players.map(p => p.trim()).filter(p => p.length > 0);
+  if (filled.length < 10) {
+    showToast('⚠️ Veuillez saisir les 10 joueurs !');
+    return;
+  }
+  const unique = [...new Set(filled)];
+  if (unique.length < 10) {
+    showToast('⚠️ Chaque joueur doit avoir un nom unique !');
+    return;
+  }
+
+  // Mélange Fisher-Yates
+  const arr = [...filled];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+
+  state.groupA = arr.slice(0, 5);
+  state.groupB = arr.slice(5, 10);
+  state.matchesA = generateMatches(state.groupA);
+  state.matchesB = generateMatches(state.groupB);
+  state.step = 2;
+  saveState();
+  render();
+  showToast('✅ Tirage au sort effectué !');
+}
+
+// Génère tous les matchs d'une poule (combinaisons 2 à 2)
+function generateMatches(group) {
+  const matches = [];
+  for (let i = 0; i < group.length; i++) {
+    for (let j = i + 1; j < group.length; j++) {
+      matches.push({ p1: group[i], p2: group[j], winner: '' });
+    }
+  }
+  return matches;
+}
+
+// ============================================================
+// ÉTAPE 2 : PHASE DE POULES
+// ============================================================
+function renderStep2(el) {
+  const rankA = calcRanking(state.groupA, state.matchesA);
+  const rankB = calcRanking(state.groupB, state.matchesB);
+
+  let html = `<h2 class="section-title">📊 Phase de Poules</h2>
+  <div class="poules-grid">
+    ${renderPoule('A', state.groupA, state.matchesA, rankA, 'matchesA')}
+    ${renderPoule('B', state.groupB, state.matchesB, rankB, 'matchesB')}
+  </div>`;
+
+  // Bouton avancer si tous les matchs sont joués
+  const allDone = state.matchesA.every(m => m.winner) && state.matchesB.every(m => m.winner);
+  html += `<div class="action-bar">
+    <button class="btn btn-primary" onclick="goToQualif()"
+      ${allDone ? '' : 'disabled title="Terminez tous les matchs avant de continuer"'}
+      style="${allDone ? '' : 'opacity:0.4;cursor:not-allowed'}">
+      ➡️ Passer aux qualifications
+    </button>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+// Rendu d'une poule (classement + matchs)
+function renderPoule(letter, group, matches, ranking, key) {
+  const total = matches.length;
+  const done = matches.filter(m => m.winner).length;
+
+  let html = `<div class="card">
+    <div class="card-title">Poule ${letter} <span class="badge">${done}/${total} matchs</span></div>
+
+    <!-- Classement -->
+    <table class="ranking-table" style="margin-bottom:14px">
+      <thead>
+        <tr><th>#</th><th>Joueur</th><th>J</th><th>V</th><th>D</th><th>Pts</th></tr>
+      </thead>
+      <tbody>`;
+
+  ranking.forEach((row, i) => {
+    const cls = i < 2 ? ' qualified' : '';
+    html += `<tr class="${cls}">
+      <td><span class="rank-badge rank-${i+1}">${i+1}</span></td>
+      <td style="font-weight:600">${escHtml(row.name)}</td>
+      <td>${row.played}</td><td>${row.wins}</td><td>${row.losses}</td>
+      <td style="font-weight:700;color:var(--gold)">${row.points}</td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>
+
+    <!-- Matchs -->
+    <div class="card-title" style="margin-bottom:10px;font-size:13px">Matchs</div>
+    <div class="matches-list">`;
+
+  matches.forEach((m, idx) => {
+    html += `<div class="match-card">
+      <span class="match-num">#${idx+1}</span>
+      <div class="match-players">
+        <span>${escHtml(m.p1)}</span>
+        <span class="match-vs">VS</span>
+        <span>${escHtml(m.p2)}</span>
+      </div>
+      <div class="match-result">
+        <select onchange="setMatchWinner('${key}',${idx},this.value)">
+          <option value="">-- Vainqueur --</option>
+          <option value="${escAttr(m.p1)}" ${m.winner===m.p1?'selected':''}>${escHtml(m.p1)}</option>
+          <option value="${escAttr(m.p2)}" ${m.winner===m.p2?'selected':''}>${escHtml(m.p2)}</option>
+        </select>
+        <div class="${m.winner ? 'match-done' : 'match-pending'}">${m.winner ? '✓' : ''}</div>
+      </div>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  return html;
+}
+
+// Mise à jour du vainqueur d'un match
+function setMatchWinner(key, idx, winner) {
+  state[key][idx].winner = winner;
+  saveState();
+
+  // Recalculer et ré-afficher
+  renderStep2(document.getElementById('appContent'));
+}
+
+// Calcul du classement d'une poule
+function calcRanking(group, matches) {
+  const stats = {};
+  group.forEach(p => { stats[p] = { name: p, played: 0, wins: 0, losses: 0, points: 0 }; });
+
+  matches.forEach(m => {
+    if (m.winner) {
+      const loser = m.winner === m.p1 ? m.p2 : m.p1;
+      stats[m.winner].played++;
+      stats[m.winner].wins++;
+      stats[m.winner].points++;
+      stats[loser].played++;
+      stats[loser].losses++;
+    }
+  });
+
+  return Object.values(stats).sort((a, b) => b.points - a.points || b.wins - a.wins);
+}
+
+// Passer à la phase qualification
+function goToQualif() {
+  const allDone = state.matchesA.every(m => m.winner) && state.matchesB.every(m => m.winner);
+  if (!allDone) { showToast('⚠️ Tous les matchs doivent être joués !'); return; }
+  state.step = 3;
+  saveState();
+  render();
+}
+
+// ============================================================
+// ÉTAPE 3 : QUALIFICATION (résumé + génération demi-finales)
+// ============================================================
+function renderStep3(el) {
+  const rankA = calcRanking(state.groupA, state.matchesA);
+  const rankB = calcRanking(state.groupB, state.matchesB);
+
+  const a1 = rankA[0].name, a2 = rankA[1].name;
+  const b1 = rankB[0].name, b2 = rankB[1].name;
+
+  // Assigner les demi-finales
+  // DF1 : 1er A vs 2e B
+  // DF2 : 1er B vs 2e A
+  state.semiFinal1 = { p1: a1, p2: b2, winner: state.semiFinal1?.winner || '' };
+  state.semiFinal2 = { p1: b1, p2: a2, winner: state.semiFinal2?.winner || '' };
+  saveState();
+
+  let html = `<h2 class="section-title">🏆 Qualifications</h2>
+
+  <div class="poules-grid">
+    <div class="card">
+      <div class="card-title">Classement final — Poule A</div>
+      ${renderFinalRanking(rankA)}
+    </div>
+    <div class="card">
+      <div class="card-title">Classement final — Poule B</div>
+      ${renderFinalRanking(rankB)}
+    </div>
+  </div>
+
+  <div class="card fade-in">
+    <div class="card-title">🎯 Composition des demi-finales</div>
+    <div class="qualif-banner">🥇 Les 2 premiers de chaque poule se qualifient pour les demi-finales</div>
+
+    <div class="poules-grid">
+      <div>
+        <div class="summary-title">Demi-finale 1</div>
+        <div class="bracket-player"><span>${escHtml(a1)}</span><span class="seed-badge">1ᵉʳ A</span></div>
+        <div style="text-align:center;color:var(--red);font-weight:700;padding:4px 0">VS</div>
+        <div class="bracket-player"><span>${escHtml(b2)}</span><span class="seed-badge">2ᵉ B</span></div>
+      </div>
+      <div>
+        <div class="summary-title">Demi-finale 2</div>
+        <div class="bracket-player"><span>${escHtml(b1)}</span><span class="seed-badge">1ᵉʳ B</span></div>
+        <div style="text-align:center;color:var(--red);font-weight:700;padding:4px 0">VS</div>
+        <div class="bracket-player"><span>${escHtml(a2)}</span><span class="seed-badge">2ᵉ A</span></div>
+      </div>
+    </div>
+
+    <div class="action-bar" style="margin-top:16px">
+      <button class="btn btn-primary" onclick="goToSemis()">➡️ Jouer les demi-finales</button>
+    </div>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+function renderFinalRanking(ranking) {
+  let html = `<table class="ranking-table"><thead>
+    <tr><th>#</th><th>Joueur</th><th>Pts</th><th>V</th><th>D</th></tr>
+  </thead><tbody>`;
+
+  ranking.forEach((row, i) => {
+    const cls = i < 2 ? ' qualified' : '';
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+    html += `<tr class="${cls}">
+      <td>${medal || (i+1)}</td>
+      <td style="font-weight:${i<2?'700':'400'}">${escHtml(row.name)} ${i<2?'<span style="color:var(--gold);font-size:11px">✓ Qualifié</span>':''}</td>
+      <td style="font-weight:700;color:var(--gold)">${row.points}</td>
+      <td>${row.wins}</td><td>${row.losses}</td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+  return html;
+}
+
+function goToSemis() {
+  state.step = 4;
+  saveState();
+  render();
+}
+
+// ============================================================
+// ÉTAPE 4 : DEMI-FINALES
+// ============================================================
+function renderStep4(el) {
+  const sf1 = state.semiFinal1;
+  const sf2 = state.semiFinal2;
+
+  const allDone = sf1.winner && sf2.winner;
+
+  let html = `<h2 class="section-title">⚔️ Demi-finales</h2>
+  <div class="bracket">
+
+    <!-- DEMI-FINALE 1 -->
+    <div class="bracket-match semifinal">
+      <div class="bracket-label">⚔️ Demi-finale 1 — 1ᵉʳ Poule A vs 2ᵉ Poule B</div>
+      <div class="bracket-player ${sf1.winner===sf1.p1?'winner':sf1.winner?'loser':''}">
+        <span>${escHtml(sf1.p1)}</span>
+        <span class="seed-badge">1ᵉʳ A</span>
+      </div>
+      <div style="text-align:center;padding:4px;color:var(--red);font-weight:700">VS</div>
+      <div class="bracket-player ${sf1.winner===sf1.p2?'winner':sf1.winner?'loser':''}">
+        <span>${escHtml(sf1.p2)}</span>
+        <span class="seed-badge">2ᵉ B</span>
+      </div>
+      <select class="bracket-select" onchange="setSFWinner(1,this.value)">
+        <option value="">-- Sélectionner le vainqueur --</option>
+        <option value="${escAttr(sf1.p1)}" ${sf1.winner===sf1.p1?'selected':''}>${escHtml(sf1.p1)}</option>
+        <option value="${escAttr(sf1.p2)}" ${sf1.winner===sf1.p2?'selected':''}>${escHtml(sf1.p2)}</option>
+      </select>
+      ${sf1.winner ? `<div style="color:var(--success);font-size:13px;margin-top:8px;font-weight:600">✓ Vainqueur : ${escHtml(sf1.winner)}</div>` : ''}
+    </div>
+
+    <!-- DEMI-FINALE 2 -->
+    <div class="bracket-match semifinal">
+      <div class="bracket-label">⚔️ Demi-finale 2 — 1ᵉʳ Poule B vs 2ᵉ Poule A</div>
+      <div class="bracket-player ${sf2.winner===sf2.p1?'winner':sf2.winner?'loser':''}">
+        <span>${escHtml(sf2.p1)}</span>
+        <span class="seed-badge">1ᵉʳ B</span>
+      </div>
+      <div style="text-align:center;padding:4px;color:var(--red);font-weight:700">VS</div>
+      <div class="bracket-player ${sf2.winner===sf2.p2?'winner':sf2.winner?'loser':''}">
+        <span>${escHtml(sf2.p2)}</span>
+        <span class="seed-badge">2ᵉ A</span>
+      </div>
+      <select class="bracket-select" onchange="setSFWinner(2,this.value)">
+        <option value="">-- Sélectionner le vainqueur --</option>
+        <option value="${escAttr(sf2.p1)}" ${sf2.winner===sf2.p1?'selected':''}>${escHtml(sf2.p1)}</option>
+        <option value="${escAttr(sf2.p2)}" ${sf2.winner===sf2.p2?'selected':''}>${escHtml(sf2.p2)}</option>
+      </select>
+      ${sf2.winner ? `<div style="color:var(--success);font-size:13px;margin-top:8px;font-weight:600">✓ Vainqueur : ${escHtml(sf2.winner)}</div>` : ''}
+    </div>
+  </div>
+
+  ${allDone ? `
+  <div class="card" style="border-color:var(--gold)">
+    <div class="card-title">🎯 Matchs générés automatiquement</div>
+    <div class="poules-grid" style="margin-bottom:0">
+      <div>
+        <div class="summary-title">🏆 Finale</div>
+        <div class="bracket-player"><span>${escHtml(sf1.winner)}</span></div>
+        <div style="text-align:center;color:var(--red);font-weight:700;padding:4px 0">VS</div>
+        <div class="bracket-player"><span>${escHtml(sf2.winner)}</span></div>
+      </div>
+      <div>
+        <div class="summary-title">🥉 Petite finale (3ᵉ place)</div>
+        <div class="bracket-player"><span>${escHtml(sf1.winner===sf1.p1?sf1.p2:sf1.p1)}</span></div>
+        <div style="text-align:center;color:var(--red);font-weight:700;padding:4px 0">VS</div>
+        <div class="bracket-player"><span>${escHtml(sf2.winner===sf2.p1?sf2.p2:sf2.p1)}</span></div>
+      </div>
+    </div>
+  </div>` : ''}
+
+  <div class="action-bar" style="margin-top:16px">
+    <button class="btn btn-primary" onclick="goToFinals()"
+      ${allDone ? '' : 'disabled'}
+      style="${allDone ? '' : 'opacity:0.4;cursor:not-allowed'}">
+      ➡️ Passer aux finales
+    </button>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+function setSFWinner(num, winner) {
+  if (num === 1) state.semiFinal1.winner = winner;
+  else state.semiFinal2.winner = winner;
+
+  // Préparer les finales
+  if (state.semiFinal1.winner && state.semiFinal2.winner) {
+    const sf1 = state.semiFinal1;
+    const sf2 = state.semiFinal2;
+    state.final = {
+      p1: sf1.winner,
+      p2: sf2.winner,
+      winner: state.final?.winner || ''
+    };
+    state.thirdPlace = {
+      p1: sf1.winner === sf1.p1 ? sf1.p2 : sf1.p1,
+      p2: sf2.winner === sf2.p1 ? sf2.p2 : sf2.p1,
+      winner: state.thirdPlace?.winner || ''
+    };
+  }
+  saveState();
+  renderStep4(document.getElementById('appContent'));
+}
+
+function goToFinals() {
+  if (!state.semiFinal1.winner || !state.semiFinal2.winner) {
+    showToast('⚠️ Jouez les deux demi-finales !');
+    return;
+  }
+  state.step = 5;
+  saveState();
+  render();
+}
+
+// ============================================================
+// ÉTAPE 5 : FINALE & PETITE FINALE
+// ============================================================
+function renderStep5(el) {
+  const fin = state.final;
+  const tp = state.thirdPlace;
+  const allDone = fin.winner && tp.winner;
+
+  let html = `<h2 class="section-title">🏆 Finale & Petite Finale</h2>
+  <div class="bracket">
+
+    <!-- PETITE FINALE -->
+    <div class="bracket-match">
+      <div class="bracket-label">🥉 Petite finale — 3ᵉ place</div>
+      <div class="bracket-player ${tp.winner===tp.p1?'winner':tp.winner?'loser':''}">
+        <span>${escHtml(tp.p1)}</span>
+      </div>
+      <div style="text-align:center;padding:4px;color:var(--red);font-weight:700">VS</div>
+      <div class="bracket-player ${tp.winner===tp.p2?'winner':tp.winner?'loser':''}">
+        <span>${escHtml(tp.p2)}</span>
+      </div>
+      <select class="bracket-select" onchange="setFinalWinner('thirdPlace',this.value)">
+        <option value="">-- Sélectionner le vainqueur --</option>
+        <option value="${escAttr(tp.p1)}" ${tp.winner===tp.p1?'selected':''}>${escHtml(tp.p1)}</option>
+        <option value="${escAttr(tp.p2)}" ${tp.winner===tp.p2?'selected':''}>${escHtml(tp.p2)}</option>
+      </select>
+      ${tp.winner ? `<div style="color:var(--success);font-size:13px;margin-top:8px;font-weight:600">🥉 3ᵉ place : ${escHtml(tp.winner)}</div>` : ''}
+    </div>
+
+    <!-- FINALE -->
+    <div class="bracket-match final">
+      <div class="bracket-label">🏆 Grande Finale — 1ᵉʳ et 2ᵉ place</div>
+      <div class="bracket-player ${fin.winner===fin.p1?'winner':fin.winner?'loser':''}">
+        <span>${escHtml(fin.p1)}</span>
+      </div>
+      <div style="text-align:center;padding:4px;color:var(--gold);font-weight:700">VS</div>
+      <div class="bracket-player ${fin.winner===fin.p2?'winner':fin.winner?'loser':''}">
+        <span>${escHtml(fin.p2)}</span>
+      </div>
+      <select class="bracket-select" style="border-color:var(--gold)" onchange="setFinalWinner('final',this.value)">
+        <option value="">-- Sélectionner le champion --</option>
+        <option value="${escAttr(fin.p1)}" ${fin.winner===fin.p1?'selected':''}>${escHtml(fin.p1)}</option>
+        <option value="${escAttr(fin.p2)}" ${fin.winner===fin.p2?'selected':''}>${escHtml(fin.p2)}</option>
+      </select>
+      ${fin.winner ? `<div style="color:var(--gold);font-size:13px;margin-top:8px;font-weight:700">🥇 Champion : ${escHtml(fin.winner)}</div>` : ''}
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn btn-gold" onclick="goToResults()"
+      ${allDone ? '' : 'disabled'}
+      style="${allDone ? '' : 'opacity:0.4;cursor:not-allowed'}">
+      🏆 Voir le classement final
+    </button>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+function setFinalWinner(key, winner) {
+  state[key].winner = winner;
+  saveState();
+  renderStep5(document.getElementById('appContent'));
+}
+
+function goToResults() {
+  if (!state.final.winner || !state.thirdPlace.winner) {
+    showToast('⚠️ Jouez les deux finales !');
+    return;
+  }
+  state.step = 6;
+  saveState();
+  render();
+}
+
+// ============================================================
+// ÉTAPE 6 : CLASSEMENT FINAL
+// ============================================================
+function renderStep6(el) {
+  const champion   = state.final.winner;
+  const runner_up  = state.final.winner === state.final.p1 ? state.final.p2 : state.final.p1;
+  const third      = state.thirdPlace.winner;
+  const fourth     = state.thirdPlace.winner === state.thirdPlace.p1 ? state.thirdPlace.p2 : state.thirdPlace.p1;
+
+  const rankA = calcRanking(state.groupA, state.matchesA);
+  const rankB = calcRanking(state.groupB, state.matchesB);
+
+  let html = `<h2 class="section-title">🏆 Classement Final du Championnat</h2>
+
+  <!-- PODIUM -->
+  <div class="card" style="border-color:var(--gold);text-align:center">
+    <div class="card-title" style="justify-content:center;font-size:18px">🎯 Podium du Championnat 2026</div>
+    <div class="podium">
+      <div class="podium-place p2">
+        <div class="podium-name">${escHtml(runner_up)}</div>
+        <div class="podium-bar">🥈</div>
+        <div class="podium-rank">2ᵉ</div>
+      </div>
+      <div class="podium-place p1">
+        <div class="podium-name" style="color:var(--gold);font-size:16px">${escHtml(champion)}</div>
+        <div class="podium-bar">🥇</div>
+        <div class="podium-rank" style="color:var(--gold)">Champion</div>
+      </div>
+      <div class="podium-place p3">
+        <div class="podium-name">${escHtml(third)}</div>
+        <div class="podium-bar">🥉</div>
+        <div class="podium-rank">3ᵉ</div>
+      </div>
+    </div>
+    <div class="podium-place p4" style="margin:0 auto;text-align:center">
+      <div class="podium-bar" style="margin:0 auto">4️⃣</div>
+      <div class="podium-rank" style="margin-top:6px">4ᵉ place : ${escHtml(fourth)}</div>
+    </div>
+  </div>
+
+  <!-- CLASSEMENT COMPLET -->
+  <div class="card">
+    <div class="card-title">📋 Classement complet</div>
+    <table class="ranking-table">
+      <thead><tr><th>Place</th><th>Joueur</th><th>Résultat</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rank-badge rank-1">1</span></td><td style="font-weight:700;color:var(--gold)">${escHtml(champion)}</td><td style="color:var(--gold)">🥇 Champion</td></tr>
+        <tr><td><span class="rank-badge rank-2">2</span></td><td style="font-weight:600">${escHtml(runner_up)}</td><td style="color:#bdc3c7">🥈 Finaliste</td></tr>
+        <tr><td><span class="rank-badge rank-3">3</span></td><td style="font-weight:600">${escHtml(third)}</td><td style="color:#cd7f32">🥉 3ᵉ place</td></tr>
+        <tr><td><span class="rank-badge">4</span></td><td>${escHtml(fourth)}</td><td style="color:var(--text3)">4ᵉ place</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- RÉSUMÉ DES MATCHS -->
+  <div class="poules-grid">
+    <div class="card">
+      <div class="card-title">Poule A — Résultats</div>
+      ${renderPouleResults(state.matchesA, rankA)}
+    </div>
+    <div class="card">
+      <div class="card-title">Poule B — Résultats</div>
+      ${renderPouleResults(state.matchesB, rankB)}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚔️ Phase finale — Résultats</div>
+    <div class="summary-section">
+      <div class="summary-title">Demi-finale 1</div>
+      <div class="match-card">
+        <div class="match-players">
+          <span class="${state.semiFinal1.winner===state.semiFinal1.p1?'':'opacity:0.5'}">${escHtml(state.semiFinal1.p1)}</span>
+          <span class="match-vs">VS</span>
+          <span>${escHtml(state.semiFinal1.p2)}</span>
+        </div>
+        <div style="color:var(--success);font-weight:700;font-size:13px">✓ ${escHtml(state.semiFinal1.winner)}</div>
+      </div>
+    </div>
+    <div class="summary-section">
+      <div class="summary-title">Demi-finale 2</div>
+      <div class="match-card">
+        <div class="match-players">
+          <span>${escHtml(state.semiFinal2.p1)}</span>
+          <span class="match-vs">VS</span>
+          <span>${escHtml(state.semiFinal2.p2)}</span>
+        </div>
+        <div style="color:var(--success);font-weight:700;font-size:13px">✓ ${escHtml(state.semiFinal2.winner)}</div>
+      </div>
+    </div>
+    <div class="summary-section">
+      <div class="summary-title">Petite finale — 3ᵉ place</div>
+      <div class="match-card">
+        <div class="match-players">
+          <span>${escHtml(state.thirdPlace.p1)}</span>
+          <span class="match-vs">VS</span>
+          <span>${escHtml(state.thirdPlace.p2)}</span>
+        </div>
+        <div style="color:var(--success);font-weight:700;font-size:13px">✓ ${escHtml(state.thirdPlace.winner)}</div>
+      </div>
+    </div>
+    <div class="summary-section">
+      <div class="summary-title" style="border-color:var(--gold);color:var(--gold)">🏆 Grande finale</div>
+      <div class="match-card" style="border-color:var(--gold)">
+        <div class="match-players">
+          <span>${escHtml(state.final.p1)}</span>
+          <span class="match-vs" style="color:var(--gold)">VS</span>
+          <span>${escHtml(state.final.p2)}</span>
+        </div>
+        <div style="color:var(--gold);font-weight:700;font-size:13px">🥇 ${escHtml(state.final.winner)}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS FINALES -->
+  <div class="action-bar">
+    <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer les résultats</button>
+    <button class="btn btn-danger" onclick="confirmNewTournoi()">🔄 Nouveau tournoi</button>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+function renderPouleResults(matches, ranking) {
+  let html = '<div class="matches-list">';
+  matches.forEach((m, i) => {
+    html += `<div class="match-card" style="padding:8px 12px;font-size:13px">
+      <span class="match-num">#${i+1}</span>
+      <div class="match-players" style="font-size:13px">
+        <span style="${m.winner===m.p1?'color:var(--success);font-weight:700':'opacity:0.6'}">${escHtml(m.p1)}</span>
+        <span class="match-vs">VS</span>
+        <span style="${m.winner===m.p2?'color:var(--success);font-weight:700':'opacity:0.6'}">${escHtml(m.p2)}</span>
+      </div>
+    </div>`;
+  });
+  return html + '</div>';
+}
+
+// ============================================================
+// NOUVEAU TOURNOI
+// ============================================================
+function confirmNewTournoi() {
+  if (confirm('⚠️ Êtes-vous sûr de vouloir effacer tout le tournoi et recommencer ?')) {
+    localStorage.removeItem('flechettes2026');
+    state = {
+      step: 1,
+      players: Array(10).fill(''),
+      groupA: [], groupB: [],
+      matchesA: [], matchesB: [],
+      semiFinal1: { p1: '', p2: '', winner: '' },
+      semiFinal2: { p1: '', p2: '', winner: '' },
+      final: { p1: '', p2: '', winner: '' },
+      thirdPlace: { p1: '', p2: '', winner: '' }
+    };
+    render();
+    showToast('🔄 Nouveau tournoi démarré !');
+  }
+}
+
+// ============================================================
+// BOUTONS GLOBAUX (haut de page)
+// ============================================================
+function addGlobalButtons() {
+  const header = document.querySelector('header');
+  const btns = document.createElement('div');
+  btns.style.cssText = 'display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap';
+  btns.innerHTML = `
+    <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Imprimer</button>
+    <button class="btn btn-danger btn-sm" onclick="confirmNewTournoi()">🔄 Nouveau tournoi</button>
+  `;
+  header.appendChild(btns);
+}
+
+// ============================================================
+// UTILITAIRES : échappement HTML
+// ============================================================
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+function escAttr(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// INITIALISATION
+// ============================================================
+(function init() {
+  loadState();
+  addGlobalButtons();
+  render();
+})();
+</script>
+</body>
+</html>
